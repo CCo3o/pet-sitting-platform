@@ -32,6 +32,13 @@ class AuthIntegrationTest {
     @Autowired JwtEncoder encoder;
     String bearer(String username) { return "Bearer " + auth.login(username, "PetDemo123!").accessToken(); }
     String unique() { return "u_" + UUID.randomUUID().toString().replace("-", "").substring(0, 20); }
+    @Test void frontendRoutesOpenDirectlyWithoutExposingApi() throws Exception {
+        for (String path : new String[]{"/login", "/register", "/workspace", "/pets", "/addresses", "/book", "/agent", "/sitter", "/orders", "/complaints", "/admin"}) {
+            mvc.perform(get(path)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
+        }
+        mvc.perform(get("/'")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/"));
+        mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
+    }
     @Test void registrationReturnsCurrentUserAndStoresOnlyHash() throws Exception {
         String username = unique();
         String body = json.writeValueAsString(Map.of("username", username, "password", "Correct123!", "displayName", "小张", "role", "OWNER"));

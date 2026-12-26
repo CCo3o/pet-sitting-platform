@@ -55,6 +55,7 @@ public class SecurityConfig {
             .requestCache(c -> c.disable())
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/", "/index.html", "/assets/**", "/favicon.ico", "/api/health", "/api/auth/login", "/api/auth/register").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/login", "/register", "/workspace", "/pets", "/addresses", "/book", "/agent", "/sitter", "/orders", "/complaints", "/admin", "/'").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/slots").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").authenticated()
